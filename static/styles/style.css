@@ -1,0 +1,29 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-image:linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url("https://futureenergy.com/wp-content/uploads/2021/05/chargepoint.jpg");
+    padding: 1rem;
+    background-size:cover;
+    background-position: center;
+    background-color: black;
+    color: white;
+    max-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    font-size: 1rem;
+    font-family: 'Times New Roman', Times, serif;
+}
+
+input, button{
+    font-size: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    font-family:'Times New Roman', Times, serif;
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Send Location to Backend</title>
+  <link href="{{url_for('static', filename='styles/style.css')}}" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+
+<body>
+  <h1>EV Charging Stations</h1>
+  <!-- Manual control button -->
+  <button onclick="sendLocation()">Send My Location</button>
+  <h2>Nearest EV Charging Station</h2>
+  <div id="map" style="height: 550px; width: 90%;"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    let map;
+    let userMarker;
+    let stationMarker;
+
+    function initMap(lat, lon) {
+      map = L.map("map").setView([lat, lon], 13);
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+        attribution: "&copy; OpenStreetMap contributors &copy; CARTO"
+      }).addTo(map);
+    }
+    function sendLocation() {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          sendLocationToBackend(lat, lon);
+        },
+        err => {
+          alert("Location access denied or unavailable");
+          console.error(err);
+        }
+      );
+    }
+    async function sendLocationToBackend(lat, lon) {
+      const response = await fetch(`/nearest?lat=${lat}&lng=${lon}`);
+      const data = await response.json();
+
+      console.log("Nearest station:", data);
+
+      if (!map) {
+        initMap(lat, lon);
+      }
+
+      if (userMarker) map.removeLayer(userMarker);
+      if (stationMarker) map.removeLayer(stationMarker);
+
+      userMarker = L.marker([lat, lon])
+        .addTo(map)
+        .bindPopup("You are here")
+        .openPopup();
+
+      if (data.latitude && data.longitude) {
+        stationMarker = L.marker([data.latitude, data.longitude])
+          .addTo(map)
+          .bindPopup(
+            `<b>${data.name}</b><br>${data.distance_km} km away`
+          );
+
+        const bounds = L.latLngBounds([
+          [lat, lon],
+          [data.latitude, data.longitude]
+        ]);
+
+        map.fitBounds(bounds);
+      }
+    }
+  </script>
+</body>
+
+</html>
